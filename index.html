@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Растр с нуля — алгоритмы компьютерной графики по шагам</title>
+  <meta name="description" content="Интерактивная песочница: ЦДА, Брезенхэм, окружность и эллипс средней точкой, построчная заливка и разбиение вогнутых многоугольников. Пиксель за пикселем.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23161a22'/%3E%3Crect x='3' y='10' width='3' height='3' fill='%23ff7a1a'/%3E%3Crect x='6' y='7' width='3' height='3' fill='%235b8cff'/%3E%3Crect x='9' y='4' width='3' height='3' fill='%235b8cff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <h1>Растр с нуля</h1>
+        <p>Как линии, окружности и многоугольники превращаются в пиксели. По шагам.</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="playground" aria-selected="true" aria-controls="playground">Песочница</button>
+      <button role="tab" data-tab="scenes" aria-selected="false" aria-controls="scenes">Сцены</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="playground" role="tabpanel" class="playground">
+      <aside class="algos" aria-label="Алгоритмы">
+        <h2 class="eyebrow">Алгоритм</h2>
+        <button data-algo="dda"><b>ЦДА</b><small>отрезок</small></button>
+        <button data-algo="bresenham"><b>Брезенхэм</b><small>отрезок</small></button>
+        <button data-algo="circle"><b>Средняя точка</b><small>окружность</small></button>
+        <button data-algo="ellipse"><b>Средняя точка</b><small>эллипс</small></button>
+        <button data-algo="scanline"><b>Scanline</b><small>заливка многоугольника</small></button>
+        <button data-algo="split"><b>Векторный метод</b><small>разбиение вогнутого</small></button>
+      </aside>
+
+      <div class="stage">
+        <div class="stage-head">
+          <div>
+            <h2 id="algo-title"></h2>
+            <p class="hint"><span id="algo-lab" class="tag"></span> <span id="algo-hint"></span></p>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="grid" aria-label="Пиксельная сетка. Точки можно перетаскивать."></canvas>
+        </div>
+
+        <div class="controls">
+          <div class="transport">
+            <button id="btn-start" class="icon" aria-label="В начало" title="В начало (Home)"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button id="btn-prev" class="icon" aria-label="Шаг назад" title="Шаг назад (←)"><svg viewBox="0 0 24 24"><path d="M18 5v14L7 12z"/></svg></button>
+            <button id="btn-play" class="icon primary" data-state="play" aria-label="Проиграть" title="Проиграть / пауза (пробел)">
+              <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+            </button>
+            <button id="btn-next" class="icon" aria-label="Шаг вперёд" title="Шаг вперёд (→)"><svg viewBox="0 0 24 24"><path d="M6 5v14l11-7z"/></svg></button>
+            <button id="btn-end" class="icon" aria-label="В конец" title="В конец (End)"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+          </div>
+          <label class="switch"><input type="checkbox" id="toggle-ideal" checked> Идеальная фигура</label>
+          <label class="speed">Скорость <input type="range" id="speed" min="1" max="40" value="8"></label>
+          <span class="readout"><span id="shape-info"></span><span id="cursor"></span></span>
+        </div>
+
+        <div id="presets" class="presets" hidden>
+          <span>Примеры:</span>
+          <button data-preset="star">Звезда</button>
+          <button data-preset="arrow">Стрелка</button>
+          <button data-preset="lab">Из лабы 7_3</button>
+          <button data-preset="undo">Убрать последнюю вершину</button>
+        </div>
+      </div>
+
+      <aside class="inspector" aria-label="Текущий шаг">
+        <div class="card">
+          <p id="step-counter" class="eyebrow"></p>
+          <p id="step-note" class="note" aria-live="polite"></p>
+          <dl id="step-vars" class="vars"></dl>
+        </div>
+        <div class="card history-card">
+          <h2 class="eyebrow">Все шаги</h2>
+          <div class="history-scroll">
+            <table id="history"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div class="card about">
+          <h2 class="eyebrow">Как это работает</h2>
+          <p id="algo-about"></p>
+          <p id="algo-fixed" class="fixed" hidden><b>Исправлено по сравнению с лабой.</b> <span></span></p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="scenes" role="tabpanel" class="scenes" hidden>
+      <div class="scenes-intro">
+        <h2>Сцены из лабораторных</h2>
+        <p>Обе картинки нарисованы только этими алгоритмами: в буфер пикселей, без единого вызова <code>fillRect</code>, <code>arc</code> или <code>lineTo</code>. Круги и эллипсы строит метод средней точки, многоугольники и градиенты — построчная заливка, усики и крест — Брезенхэм и ЦДА.</p>
+      </div>
+      <div class="scene-grid">
+        <figure class="scene" data-scene="bee">
+          <canvas width="800" height="800"></canvas>
+          <figcaption>
+            <h3></h3>
+            <p class="scene-stats"></p>
+            <button class="replay">Нарисовать заново</button>
+          </figcaption>
+        </figure>
+        <figure class="scene" data-scene="submarine">
+          <canvas width="800" height="800"></canvas>
+          <figcaption>
+            <h3></h3>
+            <p class="scene-stats"></p>
+            <button class="replay">Нарисовать заново</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Перенос лабораторных по компьютерной графике (C++ / OpenGL) в браузер. Чистый JavaScript, без библиотек.
+  </footer>
+</body>
+</html>
